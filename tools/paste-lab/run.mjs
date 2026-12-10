@@ -29,9 +29,8 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../..");
 const outDir = resolve(repo, "test-results/paste-lab");
-const CHROME =
-  process.env.CHROME_PATH ||
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+// Playwright's own Chromium unless CHROME_PATH names another build; never the system Chrome.
+const CHROME = process.env.CHROME_PATH;
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -65,7 +64,8 @@ function makeFilter() {
 async function launch() {
   const browser = await chromium.launch({
     headless: true,
-    executablePath: existsSync(CHROME) ? CHROME : undefined,
+    executablePath: CHROME || undefined,
+    args: ["--use-mock-keychain", "--password-store=basic"],
   });
   const context = await browser.newContext({
     viewport: { width: 1500, height: 1200 },

@@ -100,12 +100,12 @@ else {
   add("🙂 now", "🙂", now, "did not scan");
 }
 
-const executablePath =
-  process.env.CHROME_PATH ||
-  (existsSync("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-    ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    : undefined);
-const browser = await chromium.launch({ executablePath });
+// Playwright's own Chromium unless CHROME_PATH names another build; never the system Chrome.
+const executablePath = process.env.CHROME_PATH || undefined;
+const browser = await chromium.launch({
+  executablePath,
+  args: ["--use-mock-keychain", "--password-store=basic"],
+});
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 } });
 if (out) await mkdir(out, { recursive: true });
 console.log(`Gmail ${flag("view", "web")} view, ${trials} camera trials each`);
